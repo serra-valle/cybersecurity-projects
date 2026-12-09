@@ -8,6 +8,8 @@
 
 ## Overview
 
+> **Lab-only configuration:** This exercise was performed in an isolated, non-production virtual network. The example disables Elasticsearch security and exposes Kibana on a broad interface for a controlled lab only. Do not reuse those settings on a host reachable from untrusted networks. For any shared or production deployment, enable Elasticsearch authentication and TLS, configure Kibana authentication and TLS, and bind management interfaces to a restricted private address or localhost. Never expose Elasticsearch or Kibana directly to the public internet.
+
 This project demonstrates deploying a SIEM using the ELK Stack, simulating an SSH brute force attack using Hydra, and detecting and analysing the attack using Kibana. The lab maps findings to the MITRE ATT&CK framework and applies the NIST Incident Response process.
 
 ---
@@ -17,7 +19,7 @@ This project demonstrates deploying a SIEM using the ELK Stack, simulating an SS
 ```
 ┌─────────────────────┐         ┌─────────────────────┐
 │   Kali Linux        │         │   Ubuntu 24.04       │
-│   172.20.10.7       │────────▶│   172.20.10.2        │
+│   <ATTACKER_LAB_IP>       │────────▶│   <SIEM_TARGET_LAB_IP>        │
 │                     │  SSH    │                      │
 │   - Hydra Attack    │  :22    │   - Elasticsearch    │
 │   - Kibana Analyst  │         │   - Kibana           │
@@ -132,15 +134,15 @@ Expected output:
 | Item | Detail |
 |------|--------|
 | Tool | Hydra 9.5 |
-| Attacker | Kali Linux (172.20.10.7) |
-| Target | Ubuntu SSH (172.20.10.2:22) |
+| Attacker | Kali Linux (<ATTACKER_LAB_IP>) |
+| Target | Ubuntu SSH (<SIEM_TARGET_LAB_IP>:22) |
 | Username | root |
 | Wordlist | rockyou.txt |
 
 ### Attack Command
 
 ```bash
-hydra -l root -P /usr/share/wordlists/rockyou.txt 172.20.10.2 ssh -t 4 -V
+hydra -l root -P /usr/share/wordlists/rockyou.txt <SIEM_TARGET_LAB_IP> ssh -t 4 -V
 ```
 
 ### Verify Logs Being Generated
@@ -151,8 +153,8 @@ sudo tail -f /var/log/auth.log
 
 Expected output:
 ```
-Failed password for root from 172.20.10.7 port XXXXX ssh2
-Failed password for root from 172.20.10.7 port XXXXX ssh2
+Failed password for root from <ATTACKER_LAB_IP> port XXXXX ssh2
+Failed password for root from <ATTACKER_LAB_IP> port XXXXX ssh2
 ```
 
 ---
@@ -166,7 +168,7 @@ Failed password for root from 172.20.10.7 port XXXXX ssh2
 Failed password
 
 # Filter by attacker IP
-Failed password for root from 172.20.10.7
+Failed password for root from <ATTACKER_LAB_IP>
 
 # Filter by targeted account
 Failed password for root
@@ -177,8 +179,8 @@ Failed password for root
 | Item | Finding |
 |------|---------|
 | Attack Type | SSH Brute Force |
-| Attacker IP | 172.20.10.7 (Kali) |
-| Target IP | 172.20.10.2 (Ubuntu) |
+| Attacker IP | <ATTACKER_LAB_IP> (Kali) |
+| Target IP | <SIEM_TARGET_LAB_IP> (Ubuntu) |
 | Target Account | root |
 | Successful Logins | None |
 | Detection Method | Kibana Discover + auth.log |
